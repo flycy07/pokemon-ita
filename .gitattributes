@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.xdelta binary
+*.bps binary
+*.ttf binary
+*.png binary
+*.jpg binary

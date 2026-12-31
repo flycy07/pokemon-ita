@@ -82,7 +82,7 @@ header{background:var(--surface);border-bottom:3px solid var(--edge)}
 .hero i:before,.hero i:after{content:"";position:absolute;background:var(--ink);clip-path:polygon(40% 0,60% 0,60% 20%,80% 20%,80% 40%,100% 40%,100% 60%,80% 60%,80% 80%,60% 80%,60% 100%,40% 100%,40% 80%,20% 80%,20% 60%,0 60%,0 40%,20% 40%,20% 20%,40% 20%)}
 .hero i:before{width:25px;height:25px;background:#ffb413;top:2px;right:0}
 .hero i:after{width:12px;height:12px;background:#5285ef;bottom:0;left:1px}
-.games{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:17px}
+.games{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:17px}
 .game,.panel,.faq{background:var(--surface);border:3px solid var(--edge);box-shadow:0 5px 0 var(--shadow);border-radius:20px}
 .game{display:flex;flex-direction:column;position:relative;transition:transform .17s,box-shadow .17s}
 .art{display:block;position:relative;isolation:isolate;overflow:hidden;border-radius:16px 16px 0 0;aspect-ratio:1.55;border-bottom:3px solid var(--edge)}
@@ -271,18 +271,17 @@ footer a{white-space:nowrap}
 .sinjoh .guide .steps p+p{margin-top:7px}
 .sinjoh .guide strong{overflow-wrap:anywhere}
 @media(min-width:1100px){
-  .games{gap:14px}
+  .games{gap:12px}
   .game .art{aspect-ratio:1.28}
   .game .tag{font-size:10px;left:5px;top:5px}
   .label{padding:11px 3px;justify-content:center;text-align:center}
-  .label .name{font-size:clamp(18px,1.58vw,20px);text-wrap:balance}
+  .label .name{font-size:clamp(17px,1.42vw,19px);text-wrap:balance}
   .game.wishes .label .name{font-size:clamp(16px,calc(2vw - 6px),20px)}
   .label i{display:none}
 }
 @media(min-width:600px) and (max-width:1099px){
   .games{grid-template-columns:repeat(8,minmax(0,1fr))}
   .game{grid-column:span 2}
-  .game:nth-child(5){grid-column:2/span 2}
 }
 @media(min-width:761px) and (max-width:1099px){
   .games{gap:16px}
@@ -331,3 +330,15 @@ footer a{white-space:nowrap}
   .sinjoh .downloads small{font-size:12px}
   .sinjoh .downloads .icon:last-child{width:19px}
 }
+
+/* Pokémon Z */
+.pokemonz .art{background:#1a120c url(assets/pokemonz.webp) center/cover}
+@media(max-width:599px){
+  .game.pokemonz{grid-column:1/-1;flex-direction:row;align-items:stretch}
+  .game.pokemonz .art{width:36%;aspect-ratio:1.75;border:0;border-right:2px solid var(--edge);border-radius:11px 0 0 11px}
+  .game.pokemonz .label{border-radius:0 11px 11px 0}
+  .game.pokemonz .name{font-size:clamp(20px,5.5vw,25px)}
+  .game.pokemonz .label small{display:block;font-size:12px}
+}
+.pokemonz #z-avviso{margin-top:18px;font-size:15px}
+.pokemonz .guide code{font-size:14px;overflow-wrap:anywhere;user-select:all}

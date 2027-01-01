@@ -8,9 +8,10 @@
 
   function apply() {
     const dark = preference === 'dark' || (preference !== 'light' && system.matches);
-    root.dataset.theme = dark ? 'dark' : 'light';
-    bar.content = dark ? '#15213b' : '#f5f8ff';
+    root.dataset.mode = dark ? 'dark' : 'light';
+    bar.content = dark ? '#0e172a' : '#fcfdff';
     if (button) {
+      document.body.classList.toggle('alt', dark);
       button.setAttribute('aria-pressed', String(dark));
       button.title = dark ? 'Passa al tema chiaro' : 'Passa al tema scuro';
     }
@@ -27,11 +28,11 @@
     apply();
   });
   document.addEventListener('DOMContentLoaded', () => {
-    button = document.querySelector('.theme-switch');
+    button = document.querySelector('button[data-theme]');
     apply();
-    button.hidden = false;
+    if (!button) return;
     button.addEventListener('click', () => {
-      preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      preference = root.dataset.mode === 'dark' ? 'light' : 'dark';
       apply();
       try { localStorage.setItem(key, preference); } catch {}
     });

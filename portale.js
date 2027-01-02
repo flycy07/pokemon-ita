@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const app=$('#app'),modal=$('#scheda'),portal=location.origin+location.pathname;
 const games=[
- ['boundless','Boundless Black 2','NDS','1.1.0','Unima','Pokémon Nero 2 in inglese','Scegli tra Standard e Definitive e torna a esplorare Unima.','nd','218 69% 46%'],
+ ['boundless','Boundless Black 2','NDS','1.1.1','Unima','Pokémon Nero 2 in inglese','Scegli tra Standard e Definitive e torna a esplorare Unima.','nd','218 69% 46%'],
  ['quetzal','Pokémon Quetzal','GBA','7B22-J5','Hoenn','Pokémon Smeraldo in inglese','Riparti da Hoenn con la patch italiana per Game Boy Advance.','gb','164 73% 32%'],
  ['heartfelt','Heartfelt Gold','NDS','1.0.15','Johto','Pokémon HeartGold in inglese','Torna a Johto con la patch italiana per Pokémon HeartGold.','nd','36 94% 52%'],
  ['platinum','Platinum Reforged','NDS','0.8.2 beta','Sinnoh','Pokémon Platino in inglese, versione 1.1','Una nuova avventura a Sinnoh con la traduzione italiana inclusa nella patch.','nd','268 47% 47%'],
@@ -368,7 +368,7 @@ function setupPicker(picker) {
     options.forEach(i=>i.disabled=true);
     try {
       if (!window.isSecureContext || !window.Worker || !window.crypto?.subtle) throw Error();
-      const worker=new Worker('worker.js?v=wishes09');
+      const worker=new Worker('worker.js?v=bb2111');
       job=worker;
       worker.onerror=()=>{if (job===worker) finish(false,'Elaborazione interrotta. Libera memoria o usa un browser aggiornato su PC.');};
       worker.onmessage=({data})=>{
@@ -398,8 +398,8 @@ function setupPicker(picker) {
       return;
     }
     parent.querySelector('.edition-note').textContent=edition()==='definitive' ?
-      'La mod di FariVII con incontri visibili sulla mappa e sfondi 3D. Aggiornata il 29 dicembre 2026 · CRC32 finale 611A576A.' :
-      'La versione originale di Boundless Black 2 v1.1.0 tradotta in italiano.';
+      'La mod di FariVII aggiunge Radiant Shiny, Cura Autonoma con SELECT, incontri visibili, sfondi 3D e strumenti lasciati dai Pokémon selvatici sconfitti.' :
+      'La versione originale di Boundless Black 2 v1.1.1 tradotta in italiano.';
   });
   choose.addEventListener('click',()=>input.click());
   input.addEventListener('change',()=>start(input.files[0]));

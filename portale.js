@@ -1,4 +1,5 @@
 'use strict';
+{const x=new XMLHttpRequest();x.open('GET','schede.html',false);x.send();document.getElementById('sheets').insertAdjacentHTML('beforeend',x.responseText);}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const app=$('#app'),modal=$('#scheda'),portal=location.origin+location.pathname;
 const games=[

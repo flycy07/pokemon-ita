@@ -1,0 +1,15 @@
+.view.kanto5g{background:#010312}
+.kanto5g .logo{background-image:url(https://fari-vii.github.io/pokemon-ita/assets/k5-hd.webp);background-size:auto 131%;background-position:62% 50%}
+.view.ghostgrey{background:#0a0a0d url(assets/ghostgrey.webp) center/contain no-repeat}
+.record .button:is(.choose,.result,.k5-web){background:var(--accent);border:0;color:var(--ink)}
+.record .button:is(.choose,.result,.k5-web) :is(.icon,small){color:inherit}
+.record .button:is(.choose,.result,.k5-web):hover{background:color-mix(in srgb,var(--accent) 84%,var(--fg))}
+.record .k5-downloads{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.k5-web,.k5-ios{grid-column:1/-1}
+.record .k5-downloads .button:not(.k5-web):not(.k5-ios){gap:9px;padding-inline:12px}
+.record .k5-source{color:var(--muted);font-size:0.875rem;margin-top:15px}
+@media(max-width:980px){.record .k5-downloads{grid-template-columns:1fr}}
+@media(max-width:840px){.record .k5-downloads{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.record .k5-downloads .button:not(.k5-web):not(.k5-ios) .icon:first-child{display:none}.record .k5-downloads .button:not(.k5-web):not(.k5-ios){font-size:0.875rem}}
+@media(max-width:365px){.record .k5-downloads{grid-template-columns:1fr}.record .k5-downloads .button:not(.k5-web):not(.k5-ios) .icon:first-child{display:block}}
+@container(max-width:21rem){.record .k5-downloads{grid-template-columns:minmax(0,1fr)}}

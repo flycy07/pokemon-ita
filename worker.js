@@ -10,26 +10,25 @@ const heartItalian={
 };
 
 const steps = {
-  original: {
-    url:'https://magickappy.github.io/boundless-black-2/download/boundless-black-2-v1.1.0.xdelta',
-    title:'Boundless Black 2 v1.1.0', bytes:76218083, from:'D4427FD1', to:'EDD59D15',
-    sha:'f5114662588c1c8862e413168b35009b1ee5835ee36e0a6254e30b060523d516'
-  },
-  standard: {
-    url:'patch/01-BB2-1.1.0-ENG-a-Standard-ITA.xdelta',
-    title:'Standard ITA', bytes:8031128, from:'EDD59D15', to:'4457580C',
-    sha:'32e186b13132e38440107c8b612e6a4f3773aa25e151a3b560dea1a91e550ebf'
-  },
-  definitive: {
-    url:'patch/BB2-1.1.0-ENG-a-Definitive-ITA.xdelta?v=611a576a',
-    title:'Definitive ITA', bytes:23165936, from:'EDD59D15', to:'611A576A',
-    sha:'22bc122a09ad4e39764896b0a68e509325d4b979faa1f7a2fdb5c49f02a6979e'
+  standardNero2: {
+    url:'https://fari-vii.github.io/pokemon-ita/patch/BB2-1.1.1-Standard-ITA-da-Nero-2-ENG.xdelta',
+    title:'Standard ITA', bytes:84624103, from:'D4427FD1', to:'D426C624',
+    sha:'546bdd3973d0459d1c3c5a4e1ce1822d7f7e4a3af1cd5da3756c7ced6bf5bcf1'
   },
   definitiveNero2: {
-    url:'patch/BB2-Nero-2-ENG-a-Definitive-ITA-1.1.0-611A576A.zip',
-    title:'Definitive ITA', bytes:82955621, from:'D4427FD1', to:'611A576A',
-    sha:'51659d229ea9a9ab2c1ecf554991e53531cf7715a3dedd6eab949758c6896a82',
-    xdeltaBytes:94919037
+    url:'https://fari-vii.github.io/pokemon-ita/patch/BB2-1.1.1-Definitive-ITA-da-Nero-2-ENG.xdelta',
+    title:'Definitive ITA', bytes:98047735, from:'D4427FD1', to:'1850DDFC',
+    sha:'af71ae685b59cf5ee4de4867dab7122f19c121f5cc54fa2a96e3920d1497f8cb'
+  },
+  standard: {
+    url:'https://fari-vii.github.io/pokemon-ita/patch/BB2-1.1.1-Standard-ITA-da-BB2-1.1.1-ENG.xdelta',
+    title:'Standard ITA', bytes:6526372, from:'EB08E554', to:'D426C624',
+    sha:'09a88a81b7c20c9c8d6f3f8cab75b76addb538476580fbfd7ab438dd21371643'
+  },
+  definitive: {
+    url:'https://fari-vii.github.io/pokemon-ita/patch/BB2-1.1.1-Definitive-ITA-da-BB2-1.1.1-ENG.xdelta',
+    title:'Definitive ITA', bytes:20949062, from:'EB08E554', to:'1850DDFC',
+    sha:'6146abfa1334e89b1daf99c501bea678e2b1afaae4008aaa9d6824499332affe'
   },
   heartDefault:{
     url:heartURL+'.xdelta',title:'Heartfelt Gold · Default',bytes:39597405,output:207937504,
@@ -93,26 +92,11 @@ async function download(step, progress) {
     check(at===step.bytes);
   } catch {
     if (step.from==='HeartGold-USA') throw Error('Download della patch originale non riuscito. Usa la procedura manuale sotto il pulsante, poi scegli il file inglese di Heartfelt Gold 1.0.15.');
-    throw Error(step===steps.original ?
-      'La patch inglese non è raggiungibile. Crea Boundless v1.1.0 dal sito di magickappy indicato nella guida e scegli qui il file .nds ottenuto.' :
-      'Download della patch interrotto. Verifica la connessione e scegli di nuovo il file.');
+    throw Error('Download della patch interrotto. Verifica la connessione e scegli di nuovo il file.');
   } finally { clearTimeout(id); }
   const hash=await sha256(bytes);
   if (hash!==step.sha) throw Error('La patch scaricata non corrisponde alla versione prevista. Aggiorna la pagina e riprova.');
-  return step.xdeltaBytes ? unpackXdelta(bytes,step.xdeltaBytes) : bytes;
-}
-
-// Solo per lo ZIP verificato sopra. La prima voce è la patch, la seconda il LEGGIMI.
-async function unpackXdelta(bytes, size) {
-  const header=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-  check(header.getUint32(0,true)===0x04034b50 && header.getUint16(8,true)===8);
-  const start=30+header.getUint16(26,true)+header.getUint16(28,true);
-  const end=start+header.getUint32(18,true);
-  check(header.getUint32(22,true)===size && end<=bytes.length);
-  const data=new Blob([bytes.subarray(start,end)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  const patch=new Uint8Array(await new Response(data).arrayBuffer());
-  check(patch.length===size);
-  return patch;
+  return bytes;
 }
 
 // BPS1 per GBA e Platinum Reforged. Controlla tutti e tre i CRC.
@@ -188,19 +172,14 @@ function route(code,edition) {
     if (code==='1F1C08FB') return [steps.quetzal];
     throw Error('File incompatibile (CRC32 '+code+'). Serve Emerald in inglese USA/Europe, senza modifiche. Smeraldo italiano e Quetzal già installato non vanno bene.');
   }
-  if (edition==='definitive' && code===steps.definitiveNero2.from) {
-    try {
-      new DecompressionStream('deflate-raw');
-      return [steps.definitiveNero2];
-    } catch {
-      // I browser senza deflate-raw possono ancora usare le due patch automatiche.
-      return [steps.original,steps.definitive];
-    }
-  }
+  const direct=edition==='definitive' ? steps.definitiveNero2 : steps.standardNero2;
   const translation=edition==='definitive' ? steps.definitive : steps.standard;
-  if (code===steps.original.from) return [steps.original,translation];
-  if (code===steps.original.to) return [translation];
-  throw Error('File di partenza incompatibile. Scegli Nero 2 in inglese oppure Boundless 1.1.0 in inglese.');
+  if (code===direct.from) return [direct];
+  if (code===translation.from) return [translation];
+  if (code===direct.to) throw Error('Hai già Boundless Black 2 v1.1.1 '+direct.title+'. Puoi aprire il file in melonDS.');
+  if (code===steps.standard.to || code===steps.definitive.to) throw Error('Per cambiare edizione, riparti da Nero 2 o da Boundless 1.1.1 in inglese. Conserva una copia del salvataggio.');
+  if (['EDD59D15','4457580C','611A576A'].includes(code)) throw Error('Hai Boundless 1.1.0. Conserva il salvataggio e scegli Nero 2 in inglese oppure Boundless 1.1.1 in inglese.');
+  throw Error('File incompatibile (CRC32 '+code+'). Scegli Nero 2 in inglese (USA/Europa) oppure Boundless 1.1.1 in inglese.');
 }
 async function run({file,edition}) {
   const wishes=edition==='wishes';
@@ -250,7 +229,7 @@ async function run({file,edition}) {
     if (result.code!==step.to) throw Error('Il controllo finale non è riuscito. Riprova con una copia integra.');
     blob=result.blob; code=result.code;
   }
-  const name=path[path.length-1].filename || 'Boundless-Black-2-v1.1.0-'+(edition==='standard'?'Standard':'Definitive')+'-ITA.nds';
+  const name=path[path.length-1].filename || 'Boundless-Black-2-v1.1.1-'+(edition==='standard'?'Standard':'Definitive')+'-ITA.nds';
   postMessage({ type:'done', blob, code, name });
 }
 self.onmessage=({data})=>run(data).catch(e=>postMessage({type:'error',message:e.name==='Error'?e.message:'Impossibile leggere il file. Riprova in un browser aggiornato, preferibilmente su PC.'}));

@@ -1,5 +1,5 @@
 'use strict';
-{const x=new XMLHttpRequest();x.open('GET','schede.html',false);x.send();document.getElementById('sheets').insertAdjacentHTML('beforeend',x.responseText);}
+{for(const f of ['schede.html','schede2.html']){const x=new XMLHttpRequest();x.open('GET',f,false);x.send();document.getElementById('sheets').insertAdjacentHTML('beforeend',x.responseText);}}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const app=$('#app'),modal=$('#scheda'),portal=location.origin+location.pathname;
 const games=[
@@ -10,7 +10,9 @@ const games=[
  ['anil','Pokémon Añil','APP','ITA','Kanto','Windows e Android','Esplora Kanto su PC o Android con l’italiano già incluso.','app','354 75% 51%'],
  ['sinjoh','Sinjoh Chronicles','APP','Windows · Beta 0.5.0','Sinjoh','Windows, macOS e Android','Le Cronache di Sinjoh in italiano, per computer e Android.','app','189 66% 40%'],
  ['wishes','Wishes of Tomorrow','GBA','1.3.1 · ITA beta 0.9','Wishes','Pokémon Smeraldo in inglese','Una sola patch per il gioco e la traduzione italiana.','gb','237 29% 26%'],
- ['pokemonz','Pokémon Z','APP','Patch ITA 1.0','Kalos','Windows · gioco base in spagnolo v2.19','Il fangame per PC di EricLostie con la traduzione italiana di itsDEEZ.','app','24 82% 52%']
+ ['pokemonz','Pokémon Z','APP','Patch ITA 1.0','Kalos','Windows · gioco base in spagnolo v2.19','Il fangame per PC di EricLostie con la traduzione italiana di itsDEEZ.','app','24 82% 52%'],
+ ['kanto5g','Pokémon Kanto 5G','WEB','1.0.0','Kanto','Web, computer e dispositivi mobili','Riscopri Kanto in italiano. Gioca dal browser o scarica la versione per il tuo dispositivo.','app','16 91% 52%'],
+ ['ghostgrey','Pokémon Ghost Grey','GBA','ITA','Kanto','Gioco per Game Boy Advance','La ROM hack per Game Boy Advance, pronta da scaricare e giocare.','app','12 0% 14%']
 ].map(([id,name,short,ver,region,base,desc,kind,color],i)=>({id,name,short,ver,region,base,desc,kind,color,i,patch:kind!=='app',label:({NDS:'Nintendo DS',GBA:'Game Boy Advance',APP:'Download diretto',WEB:'Web e app'})[short]}));
 const symbols={
  link:'<path d="M8 11 5.2 13.8a3.65 3.65 0 0 0 5.2 5.2l3.1-3.1M16 13l2.8-2.8a3.65 3.65 0 0 0-5.2-5.2l-3.1 3.1M9 15l6-6"/>',
@@ -60,10 +62,12 @@ function explain(){
  <h3>${ico('tools')} Patch italiana</h3><p>Una patch modifica una copia del gioco di partenza. Controlla la lingua e la versione indicate nella scheda. Se hai un file ZIP, estrailo prima. Premi <b>Scegli file .nds</b> o <b>Scegli file .gba</b>. La patch si applica automaticamente sul dispositivo. Quando è pronta, scarica la copia in italiano.</p>
  <h3>${ico('download')} Download diretto</h3><p>Scegli la versione per il tuo dispositivo. Per <b>Pokémon Añil</b> basta il pacchetto del gioco. Per <b>Cronache di Sinjoh</b> prepara anche i due file indicati nella guida.</p>
  <h3>${ico('windows')} Gioco per PC</h3><p>Per <b>Pokémon Z</b> scarica il gioco in spagnolo v2.19 e applica la patch italiana seguendo la guida nella scheda.</p>
+ <h3>${ico('globe')} Gioco nel browser</h3><p>Per Kanto 5G prepara i tre file .nds indicati nella guida e premi <b>Gioca nel browser</b>. Salva prima di chiudere la scheda.</p>
+ <h3>${ico('dl')} File .gba</h3><p>Per <b>Pokémon Ghost Grey</b> scarica il file .gba dal pulsante nella scheda e aprilo con un emulatore per Game Boy Advance.</p>
  <button class="outline" data-faq>Domande frequenti ${ico('go')}</button></div>`);
 }
 
-const action=g=>g.patch?'Patch italiana':'Download diretto';
+const action=g=>g.patch?'Patch italiana':g.id==='kanto5g'?'Web e download':'Download diretto';
 const drawer=`<button data-lookup aria-label="Cerca un gioco" aria-haspopup="dialog">${ico('search')}</button>`;
 const hue=`<button data-theme aria-label="Tema scuro" aria-pressed="false" title="Tema scuro">
 <svg class="sun" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M8 0h2v3H8zM8 15h2v3H8zM0 8h3v2H0zM15 8h3v2h-3zM2 2h2v1h1v2H3V4H2zm12 0h2v2h-1v1h-2V3h1zM3 13h2v2H4v1H2v-2h1zm10 0h2v1h1v2h-2v-1h-1zM7 5h4v1h1v1h1v4h-1v1h-1v1H7v-1H6v-1H5V7h1V6h1z"/></svg>
@@ -83,7 +87,9 @@ const aliases={
   anil:'pc apk',
   sinjoh:'cronache di sinjoh pc mac apk',
   wishes:'emerald smeraldo usa',
-  pokemonz:'z windows pc itsdeez ericlostie spagnolo'
+  pokemonz:'z windows pc itsdeez ericlostie spagnolo',
+  kanto5g:'k5 windows mac macos linux ios iphone ipad android apk browser',
+  ghostgrey:'gba rom hack ghost grey'
 };
 const words=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim();
 const termsByGame=games.map(g=>words([g.name,g.label,g.base,g.region,g.short,g.ver,action(g),aliases[g.id]].join(' ')));
@@ -124,10 +130,10 @@ function results(){
  $('.searchResults').innerHTML=arr.map(g=>`<div class="res"><button data-open="${g.i}">${banner(g)}<span>${bname(g)}<small>${action(g)}</small></span></button>${like(g)}</div>`).join('')||`<p>${savedPage.stars&&!likes.size?'Usa il cuore nella scheda di un gioco per aggiungerlo ai preferiti.':'Nessun gioco trovato.'}</p>`;
  drawFavorites()
 }
-const meta=g=>g.patch?g.label+' · Patch italiana':g.i===5?'Windows, macOS e Android':'Windows e Android';
+const meta=g=>g.patch?g.label+' · Patch italiana':g.id==='kanto5g'?'Web, computer e dispositivi mobili':g.id==='ghostgrey'?'Game Boy Advance · Download diretto':g.i===5?'Windows, macOS e Android':'Windows e Android';
 const bname=g=>g.id==='sinjoh'?'Cronache di Sinjoh':g.name;
 const card=g=>`<article data-entry="${g.i}"><button data-open="${g.i}" class="tile">
-${banner(g)}<span class="caption"><strong>${bname(g)}</strong><small>${meta(g).replace('Game Boy Advance','<span class="gb">Game Boy Advance</span><span class="gba">GBA</span>').replace('Nintendo DS','<span class="longName">Nintendo DS</span><span class="shortName">NDS</span>').replace('Windows, macOS e Android','<span class="longName">Windows, macOS e Android</span><span class="shortName">PC, Mac e Android</span>')}</small></span></button>${like(g)}</article>`;
+${banner(g)}<span class="caption"><strong>${bname(g)}</strong><small>${meta(g).replace('Game Boy Advance','<span class="gb">Game Boy Advance</span><span class="gba">GBA</span>').replace('Nintendo DS','<span class="longName">Nintendo DS</span><span class="shortName">NDS</span>').replace('Windows, macOS e Android','<span class="longName">Windows, macOS e Android</span><span class="shortName">PC, Mac e Android</span>').replace('Web, computer e dispositivi mobili','<span class="longName">Web, computer e dispositivi mobili</span><span class="shortName">Web e app</span>')}</small></span></button>${like(g)}</article>`;
 function gallery(){
  app.insertAdjacentHTML('afterbegin',`${nav}<main id="catalog" class="wrap">
  <div class="tools"><h1 class="hero" tabindex="-1">Pokémon in italiano<i aria-hidden="true"></i></h1>${tabs}</div>
@@ -153,7 +159,7 @@ function restore(){
 let current=null, previousButton=null, previousScroll=0, fromList=null;
 const panel=g=>document.getElementById(g.id);
 function record(g){
- const category=g.patch?g.label+' · Patch italiana':'Download diretto';
+ const category=g.patch?g.label+' · Patch italiana':g.id==='kanto5g'?'Web e app':g.id==='ghostgrey'?'Game Boy Advance · Download diretto':'Download diretto';
  return `<div class="gamebar">
    <button class="return" data-back>${ico('back')}<span>Torna alla galleria</span></button>
    <div class="share"><button data-copy="${g.id}" aria-live="polite">${ico('link')}Copia link</button>${like(g)}</div>
